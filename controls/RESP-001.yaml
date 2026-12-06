@@ -1,0 +1,23 @@
+id: RESP-001
+title: Every operation documents an error response
+severity: warning
+remediation: Document at least one 4xx or 5xx response, or a default response.
+appliesTo:
+  kind: api.operation
+capability: openapi.operation/v1
+assertions:
+  - operator: some
+    path: responses
+    assertions:
+      - operator: all
+        assertions:
+          - operator: any
+            assertions:
+              - operator: matches
+                path: status
+                pattern: "[45].."
+              - operator: equals
+                path: status
+                expected: default
+          - operator: exists
+            path: description

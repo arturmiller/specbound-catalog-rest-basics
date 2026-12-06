@@ -1,0 +1,109 @@
+openapi: 3.1.0
+info:
+  title: Bookshelf API
+  version: 1.0.0
+  description: Keep track of the books on your shelf.
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+security:
+  - bearerAuth: []
+paths:
+  /books:
+    get:
+      operationId: listBooks
+      summary: List books
+      parameters:
+        - name: limit
+          in: query
+          description: How many books to return, at most 100.
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          description: How many books to skip.
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: A page of books
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Book"
+        "401":
+          description: Missing or invalid token
+    post:
+      operationId: addBook
+      summary: Add a book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewBook"
+      responses:
+        "201":
+          description: The book was added
+        "400":
+          description: The book is invalid
+  /books/{bookId}:
+    get:
+      operationId: getBook
+      summary: Get one book
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          description: The id of the book.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The book
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: No book with this id
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      security: []
+      x-specbound:
+        deviations:
+          - control: SEC-001
+            justification: Public health check for load balancers; it returns no data.
+      responses:
+        "200":
+          description: The service is up
+        "503":
+          description: The service is down
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Book:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        author:
+          type: string
+    NewBook:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        author:
+          type: string

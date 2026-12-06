@@ -1,0 +1,12 @@
+id: OP-001
+title: Every operation has a camelCase operationId
+remediation: Give the operation an operationId such as listBooks.
+appliesTo:
+  kind: api.operation
+capability: openapi.operation/v1
+assertions:
+  - operator: exists
+    path: operationId
+  - operator: matches
+    path: operationId
+    pattern: "^[a-z][a-zA-Z0-9]*$"
